@@ -11,8 +11,9 @@ Rust TUI tool for managing multiple Claude Code instances in split panes.
 作業種別: 開発
 
 ## 作業の境界
-- 確認なしで進めてよい: 編集・ビルド・テスト・ローカル commit・`fork` / ローカル統合ブランチへの push
-- 確認を取る: tag の作成と push（release CI と npm publish が走る）、`origin`（upstream・READ 権限）への操作、グローバル `ccmux.exe` の差し替え、upstream への PR 作成
+- remote: `origin` = 自分の fork（ddaishin/ccmux）、`upstream` = Shin-sibainu/ccmux（READ 権限）
+- 確認なしで進めてよい: 編集・ビルド・テスト・ローカル commit・`origin`（fork）のローカル統合ブランチ・作業ブランチへの push
+- 確認を取る: tag の作成と push（release CI と npm publish が走る）、`upstream` への操作、グローバル `ccmux.exe` の差し替え、upstream への PR 作成
 
 ## Tech Stack
 - Rust (stable), ratatui + crossterm, portable-pty, vt100
@@ -45,8 +46,9 @@ cargo run            # Run the app
 
 ## Release Process
 1. `Cargo.toml` と `npm/package.json` のバージョンを同じ値に揃えて上げる
-2. コミット & `git push origin master`
-3. `git tag vX.Y.Z && git push origin vX.Y.Z`
+2. コミット & `git push upstream master`
+3. `git tag vX.Y.Z && git push upstream vX.Y.Z`
+（upstream の保守者の手順。こちらは READ 権限なので実行しない）
 4. CI (`.github/workflows/release.yml`) が自動で実行:
    - 4プラットフォーム (Windows x64, macOS x64/arm64, Linux x64) のリリースビルド
    - GitHub Release 作成 + checksums.txt 生成
