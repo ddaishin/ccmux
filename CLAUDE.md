@@ -73,7 +73,8 @@ cargo run            # Run the app
   5. `feat/filetree-mtime-sort` — ファイルツリーを更新日時の降順で並べ、`s` キーで名前順と切り替え（題に `FILES 更新順` / `FILES 名前順`・キーヒントは `Esc 戻る` と入れ替え・仕様書 `docs/specs/filetree-mtime-sort/`）
   6. `pr/forward-mouse-click` — マウス報告を有効にしたアプリ（Claude Code のフルスクリーン表示など）のペインで、動かさずに離した左クリックを PTY に転送（ドラッグは従来どおり ccmux の選択）。upstream master から切ったブランチで、upstream PR #23
   7. `pr/fix-wheel-offset` — PTY に転送するホイールの座標から枠の 1 セルを引く（`pane_content_cell`）。upstream master から切ったブランチで、upstream PR #24。#23 と同じ位置に関数を足しているので、片方がマージされたらもう片方を upstream master に rebase して push し直す
-- いずれも upstream 未 PR。PR 時は各ブランチを個別に fork へ push する
+  8. `pr/context-limit-1m` — 文脈長の判定を公式の一覧に合わせ、Opus 4.6+・Sonnet 4.6+・Haiku 5.5・Fable・Mythos を 1M とする（`claude_monitor.rs` の `context_limit`）。統合ブランチには `a70677d` / `9150d5a` で直接入れ、upstream master から切ったブランチで 1 commit にまとめて upstream PR #25。新モデルが出るたびに判定の追加が要る
+- upstream の PR は #18〜#21・#23〜#25 が未マージ（2026-12-24 時点）。PR 時は各ブランチを個別に fork へ push する
 
 ### グローバル exe の差し替え手順
 実行中の exe は Windows がロックするため `cp` 上書きは失敗する。`ccmux-cli/bin/` で
