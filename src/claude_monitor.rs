@@ -74,7 +74,9 @@ impl ClaudeState {
     /// into the JSONL, **without** the `[1m]` suffix even when the
     /// session is running the 1M variant. Opus 4.6 ships with a 1M
     /// context by default for Pro / Max users, so it's treated as 1M
-    /// here. Sonnet and Haiku still default to 200K; the explicit
+    /// here. The 5.6 generation (Opus 5.6 / Sonnet 5.6) and Haiku 5.5
+    /// also have a 1M context window. Other models still fall through
+    /// to 200K; the explicit
     /// `[1m]` / `-1m` suffix path catches any future model that does
     /// spell it out.
     pub fn context_limit(&self) -> u64 {
@@ -82,6 +84,10 @@ impl ClaudeState {
             Some(m) if m.contains("[1m]") || m.contains("-1m") => 1_000_000,
             // Opus 4.6+: 1M context is default.
             Some(m) if m.contains("opus-4-6") => 1_000_000,
+            // 5.6 generation and Haiku 5.5: 1M context window.
+            Some(m) if m.contains("opus-5-6") => 1_000_000,
+            Some(m) if m.contains("sonnet-5-6") => 1_000_000,
+            Some(m) if m.contains("haiku-5-5") => 1_000_000,
             Some(m) if m.contains("haiku") => 200_000,
             Some(m) if m.contains("sonnet") => 200_000,
             Some(m) if m.contains("opus") => 200_000,
@@ -646,5 +652,27 @@ mod tests {
         assert_eq!(state.context_limit(), 200_000);
         state.model = Some("claude-haiku-4-5".to_string());
         assert_eq!(state.context_limit(), 200_000);
+    }
+
+    #[test]
+    fn test_context_limit_5_6_generation_and_haiku_5_5_are_1m() {
+        let mut state = ClaudeState::default();
+        for model in [
+            "claude-opus-5-6",
+            "claude-sonnet-5-6",
+            "claude-haiku-5-5",
+            "claude-opus-5-6[1m]",
+            "global.anthropic.claude-opus-5-6",
+            "claude-sonnet-5-6-20261201",
+        ] {
+            state.model = Some(model.to_string());
+            assert_eq!(state.context_limit(), 1_000_000, "{model}");
+        }
+
+        // Other models keep their existing classification.
+        for model in ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-4-5"] {
+            state.model = Some(model.to_string());
+            assert_eq!(state.context_limit(), 200_000, "{model}");
+        }
     }
 }
